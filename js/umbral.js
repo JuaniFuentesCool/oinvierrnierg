@@ -39,7 +39,7 @@
     const line = s("line", { x1: x0, y1: y0, x2: CX, y2: CY, stroke: p.color, "stroke-opacity": .25, "stroke-dasharray": "2 7", "stroke-width": 1.5 }, linesG);
     const g = s("g", { class: "u-actor", tabindex: 0, role: "button", "aria-label": `Mirar como ${p.nombre}` }, svg);
     const inner = s("g", {}, g);
-    s("circle", { r: 66, fill: p.color, "fill-opacity": .24, stroke: p.color, "stroke-width": 2.2, "data-v11c": 1 }, inner);
+    s("circle", { r: 66, fill: p.color }, inner);
     const parts = p.nombre.split(" ");
     if (parts.length > 1) {
       s("text", { y: -8, "text-anchor": "middle", fill: "#111", "font-size": 13, "font-weight": 700, "font-family": "Inter Tight", "letter-spacing": 1 }, inner, parts[0].toUpperCase());
@@ -158,21 +158,26 @@
     const last = A.store.get("mirada", null);
     // La palabra resaltada ES el botón para cambiar la mirada
     const chip = `<button class="hl hl-btn" data-cambiar style="--c:${p ? p.color : "#e6e6e2"}" title="Cambiar la mirada">${p ? p.nombre : "Mirada libre"}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 0 1 8.6-3.5M13 8a5 5 0 0 1-8.6 3.5M11.5 1.8v2.9H8.6M4.5 14.2v-2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-    document.getElementById("u-doors-kicker").innerHTML = chip;
+    document.getElementById("u-doors-kicker").innerHTML = (volviste && last ? "Volviste · mirada " : p ? "Mirada " : "") + chip;
     document.querySelector("[data-cambiar]").onclick = showMirada;
     const door = (id, kicker, titulo, texto, meta, cta, color, pv) => {
       const rec = sug && sug[0] === id, prev = volviste && last && last.camino === id;
       return `<button class="half${rec ? " rec" : ""}" data-camino="${id}" style="--c:${color}">
         <span class="half-pv">${pv}</span>
         <span class="half-txt">
-          <span class="half-title">${titulo} <i aria-hidden="true">→</i></span>
+          ${rec ? `<span class="half-badge">sugerido para tu mirada</span>` : prev ? `<span class="half-badge ghost">donde estabas</span>` : ""}
+          <span class="kicker">${kicker}</span>
+          <span class="half-title">${titulo}</span>
           <span class="half-body">${texto}</span>
+          ${rec ? `<span class="half-why">${sug[1]}</span>` : ""}
+          <span class="half-meta">${meta}</span>
+          <span class="half-cta">${cta} →</span>
         </span></button>`;
     };
     split.innerHTML =
-      door("recorrido", "Conflictos · Ciudadanía", "Caminá el parque", "Recorré sus capas y decí lo tuyo.", "5 a 10 minutos · para participar", "Caminar el parque", "#796ba9", previewRecorrido()) +
-      door("archivo", "Necesidades · Sector público", "Consultá la evidencia", "Lo que sabemos del parque y de dónde sale.", "15 minutos o más · para leer a fondo", "Consultar la evidencia", "#4fa86d", previewArchivo()) +
-      door("oportunidades", "Recursos · Sector privado", "Explorá oportunidades", "Qué se puede hacer con lo que se pide.", "5 minutos · para imaginar qué hacer", "Explorar oportunidades", "#36b1e7", previewOportunidades());
+      door("recorrido", "Conflictos · Ciudadanía", "Caminá el parque.", "Recorré sus capas y decí lo tuyo: reclamá, pedí, proponé, aconsejá o avisá. Y compará espacios jugando.", "5 a 10 minutos · para participar", "Caminar el parque", "#796ba9", previewRecorrido()) +
+      door("archivo", "Necesidades · Sector público", "Consultá la evidencia.", "Cómo trabaja ATLAS, normas, patrimonio, datos validados, noticias e investigaciones. Para citar, descargar y validar.", "15 minutos o más · para leer a fondo", "Consultar la evidencia", "#4fa86d", previewArchivo()) +
+      door("oportunidades", "Recursos · Sector privado", "Explorá oportunidades.", "Lo que la gente pide, cruzado con lo que la norma permite y el mercado sostiene. Abierto para todos.", "5 minutos · para imaginar qué hacer", "Explorar oportunidades", "#36b1e7", previewOportunidades());
     split.querySelectorAll(".half").forEach(b => {
       b.addEventListener("pointerenter", () => split.dataset.hover = b.dataset.camino);
       b.addEventListener("pointerleave", () => delete split.dataset.hover);

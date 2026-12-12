@@ -326,7 +326,7 @@
 
   function lock() {
     root.innerHTML = `<div class="nt-lock">
-      <svg viewBox="0 0 200 180" aria-hidden="true"><circle cx="75" cy="70" r="52" fill="#796ba9" opacity=".25"/><circle cx="125" cy="70" r="52" fill="#4fa86d" opacity=".25"/><circle cx="100" cy="112" r="52" fill="#36b1e7" opacity=".25"/><path d="${A.shape("reuleaux", 100, 88, 26)}" fill="#111"/></svg>
+      <svg viewBox="0 0 200 180" aria-hidden="true"><path d="${A.shape("reuleaux", 100, 85, 30)}" fill="#f5e444"/><g fill="none" stroke="#1e1e1e" stroke-width="2"><circle cx="75" cy="70" r="52"/><circle cx="125" cy="70" r="52"/><circle cx="100" cy="112" r="52"/></g></svg>
       <h1>ATLAS Norte</h1>
       <p>Es el servicio exclusivo para empresas del sector privado suscriptas. Las oportunidades siguen abiertas para todos en Explorar oportunidades.</p>
       <a class="btn" href="#oportunidades">Ver las oportunidades →</a></div>`;

@@ -13,12 +13,12 @@
   const PD = A.D.parque, M = window.ATLAS_INFORME.matriz;
 
   /* Las cinco acciones de la ciudadanía */
-  A.ACCIONES = [   // v15: íconos del diseño nuevo (todas amarillas, se distinguen por la forma)
-    { id: "reclamar",  nombre: "Reclamar",  verbo: "reclamo",  forma: "circulo",   color: "#f5e444" },
-    { id: "pedir",     nombre: "Pedir",     verbo: "pedido",   forma: "cuadrado",  color: "#f5e444" },
+  A.ACCIONES = [   // v16: las cinco formas de la identidad, todas amarillas
+    { id: "reclamar",  nombre: "Reclamar",  verbo: "reclamo",   forma: "circulo",   color: "#f5e444" },
+    { id: "pedir",     nombre: "Pedir",     verbo: "pedido",    forma: "cuadrado",  color: "#f5e444" },
     { id: "proponer",  nombre: "Proponer",  verbo: "propuesta", forma: "pentagono", color: "#f5e444" },
-    { id: "aconsejar", nombre: "Aconsejar", verbo: "consejo",  forma: "rombo",     color: "#f5e444" },
-    { id: "comunicar", nombre: "Avisar",    verbo: "aviso",    forma: "hexagono",  color: "#f5e444" }
+    { id: "aconsejar", nombre: "Aconsejar", verbo: "consejo",   forma: "rombo",     color: "#f5e444" },
+    { id: "comunicar", nombre: "Avisar",    verbo: "aviso",     forma: "hexagono",  color: "#f5e444" }
   ];
   const ACC = id => A.ACCIONES.find(a => a.id === id) || A.ACCIONES[0];
   A.accion = ACC;

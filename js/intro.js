@@ -34,14 +34,14 @@
   const clips = big.map((b, i) => s("circle", {}, s("clipPath", { id: "ic" + i }, defs)));
   const bigG = s("g", {}, svg);
   big.forEach((b, i) => {
-    b.el = s("circle", { r: R0, fill: b.c, "fill-opacity": .2, stroke: b.c, "stroke-width": 1.8, "data-v11c": 1 }, bigG);   // v15: borde de color, relleno suave
+    b.el = s("circle", { r: R0, fill: b.c, "fill-opacity": .16, stroke: "#1e1e1e", "stroke-width": 1.6 }, bigG);   // v16: círculo de línea negra, como en la identidad
     // Rótulo chico, blanco y centrado en su círculo
-    b.t = s("text", { "text-anchor": "middle", "dominant-baseline": "middle", fill: "#fff", "font-size": 13, "font-weight": 600, "letter-spacing": 1 }, bigG);
+    b.t = s("text", { "text-anchor": "middle", "dominant-baseline": "middle", fill: "#1e1e1e", "font-size": 13, "font-weight": 600, "letter-spacing": 1 }, bigG);
   });
   // Intersección negra (el símbolo)
   const interG = s("g", { "clip-path": "url(#ic1)" }, svg);
   const inter2 = s("g", { "clip-path": "url(#ic2)" }, interG);
-  const interC = s("circle", { fill: "#f5e444", "data-v11c": 1 }, inter2);   // v15: el cruce es amarillo
+  const interC = s("circle", { fill: "#f5e444" }, inter2);   // v16: el cruce es amarillo
 
   /* ---------- Capas (papel vegetal apilado) ---------- */
   const layersG = s("g", { opacity: 0 }, svg);
@@ -82,7 +82,7 @@
         return [380 + d.rx * 560, 70 + d.ry * 500, 3 + Math.pow(d.rs, 3) * 22, COL[d.g], .8];
       case 2: { // recolectar: todo junto, negro
         const a = i * 2.4, r = 9 * Math.sqrt(i);
-        return [640 + Math.cos(a) * r, 330 + Math.sin(a) * r, 6.5, i % 7 === 0 ? A.C.acento : COL[d.g], 1];
+        return [640 + Math.cos(a) * r, 330 + Math.sin(a) * r, 6.5, "#111111", 1];
       }
       case 3: { // procesar: tres grupos por voz
         const c = [[500, 230], [760, 230], [630, 450]][d.g], j = Math.floor(i / 3), a = j * 2.4, r = 12 * Math.sqrt(j);
@@ -111,7 +111,7 @@
   function render(p) {
     const f = A.clamp(p * STEPS, 0, STEPS - .0001), k = Math.floor(f), local = f - k;
     // Cada paso se sostiene y en su último 40% transiciona al siguiente
-    const t = A.ease(A.seg(local, .38, 1)), k2 = Math.min(STEPS - 1, k + 1);   // v15: cambia antes (menos scroll)
+    const t = A.ease(A.seg(local, .38, 1)), k2 = Math.min(STEPS - 1, k + 1);
     steps.forEach((el, i) => el.classList.toggle("on", i === k));
 
     dots.forEach((d, i) => {

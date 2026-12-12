@@ -44,7 +44,7 @@
       const g = h("div", { class: "stats" }, toy);
       A.D.parque.datos.slice(0, 4).forEach(d => h("div", { class: "stat" }, g, `<b>${d.valor}</b><span>${d.label}</span><small>${d.fuente}</small>`));
       h("ul", { class: "sens-legend" }, toy, [["triangulo", A.C.acento, "Cámaras"], ["circulo", A.C.ciudadanos, "Sonido"], ["cuadrado", A.C.privado, "Movimiento"]]
-        .map(([f, c, t], i) => `<li><span class="lg-ico" style="--c:${c}">${A.ico(["camara", "sonido", "recorrido"][i])}</span>${t}</li>`).join(""));
+        .map(([f, c, t]) => `<li>${A.icon(f, c)}${t}</li>`).join(""));
       h("p", { class: "small muted" }, toy, "Bajá para recorrer las capas, o elegí una con los íconos.");
     },
     enter(L) {
@@ -249,7 +249,7 @@
       this.dots = [];
       const shapes = ["circulo", "triangulo", "cuadrado", "hexagono", "rombo"];
       for (let i = 0; i < 100; i++) {
-        const e = s("path", { d: A.shape(shapes[i % 5], 0, 0, 4.2), "fill-opacity": .28, "stroke-width": .9, "data-v11c": "", style: "transition:transform .9s cubic-bezier(.2,1.3,.4,1), fill .6s, stroke .6s" }, this.sv);
+        const e = s("path", { d: A.shape(shapes[i % 5], 0, 0, 4.2), style: "transition:transform .9s cubic-bezier(.2,1.3,.4,1), fill .6s" }, this.sv);
         e.style.transitionDelay = (i * 6) + "ms";
         this.dots.push(e);
       }
@@ -266,7 +266,7 @@
         for (let j = 0; j < cnt && idx < 100; j++, idx++) {
           const ang = j * 2.4, rad = 5.6 * Math.sqrt(j);
           this.dots[idx].style.transform = `translate(${cx + rad * Math.cos(ang)}px, ${cy + rad * Math.sin(ang)}px)`;
-          this.dots[idx].setAttribute("fill", PAL[gi]); this.dots[idx].setAttribute("stroke", PAL[gi]);
+          this.dots[idx].setAttribute("fill", PAL[gi]);
         }
         const words = k.split(" ");
         s("text", { x: cx, y: 172, fill: PAL[gi], "font-size": 18, "font-family": "Inter Tight", "font-weight": 600 }, this.lbls, dist[k] + "%");
@@ -302,9 +302,11 @@
     build(toy, L) {
       const self = this;
       const fu = [...CP.ruido.fuentes].sort((a, b) => b.db - a.db);
+      h("p", { class: "readout" }, toy, `Lo más fuerte: <b>${fu[0].db} dB</b> · ${fu[0].nombre}. Lo más calmo: ${fu[fu.length - 1].db} dB · ${fu[fu.length - 1].nombre.replace(" (calmo)", "")}.`);
       this.micBtn = h("button", { class: "btn mic" }, toy, `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Sumá tu ruido</span>`);
       this.micOut = h("div", { class: "readout" }, toy, "");
       this.micBtn.onclick = () => { L.activate(self.id); self.toggleMic(); };
+      h("p", { class: "small muted" }, toy, `Niveles ${A.tag(false)} · el micrófono funciona con Live Server (localhost) o https. No se graba nada.`);
     },
     async toggleMic() {
       if (this.stream) { this.stopMic(); return; }
@@ -393,10 +395,11 @@
       this.filter = null;
       const chips = h("div", { class: "chips" }, toy);
       Object.entries(ACT).forEach(([k, [lab, col]]) => {
-        const b = h("button", { class: "chip act-btn", style: `--c:${col}` }, chips, `${A.ico({ publico: "publico", privado: "privado", ciudadanos: "personas" }[k])}<span>${lab}</span>`);
+        const b = h("button", { class: "chip", style: `--c:${col}` }, chips, `<span class="hl" style="--c:${col}">■</span> ${lab}`);
         b.onclick = () => { L.activate(self.id); self.filter = self.filter === k ? null : k; chips.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b && self.filter)); self.applyFilter(); };
       });
       this.detail = h("div", { class: "detail" }, toy, "Tocá un lote del plano para ver quién lo impulsa y cuánto avanzó.");
+      h("p", { class: "src" }, toy, `${CP.proyectos.length} proyectos · ${CP.proyectos.filter(p => p.real).length} con fuente verificada`);
     },
     show(p) {
       this.detail.innerHTML = `<b>${p.nombre}</b> ${A.tag(p.real)}<br><span class="hl" style="--c:${ACT[p.actor][1]}">${ACT[p.actor][0]}</span> · ${p.estado} · ${p.progreso}% · ${p.dato}<br>${p.desc}${A.src(p)}`;
@@ -414,7 +417,7 @@
       this.items = CP.proyectos.map(p => {
         const col = ACT[p.actor][1];
         const g = s("g", { style: "cursor:pointer" }, L.fx);
-        s("rect", { x: p.x, y: p.y, width: p.w, height: p.h, fill: col, "fill-opacity": .32, stroke: col, "stroke-width": 2, "data-v11c": "", "stroke-dasharray": p.estado === "Propuesta" ? "5 4" : "none", transform: `rotate(-3 ${p.x} ${p.y})` }, g);
+        s("rect", { x: p.x, y: p.y, width: p.w, height: p.h, fill: col, "fill-opacity": .12, stroke: col, "stroke-width": 1.5, "stroke-dasharray": p.estado === "Propuesta" ? "5 4" : "none", transform: `rotate(-3 ${p.x} ${p.y})` }, g);
         // Torre: bloques apilados que crecen desde la base del lote
         const tower = s("g", { style: `transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,1.4,.4,1)` }, g);
         const bw = Math.min(p.w, 60);
@@ -463,7 +466,6 @@
       this.sv.addEventListener("keydown", ev => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); this.cur += ev.key === "ArrowLeft" ? -20 : 20; this.cur = A.clamp(this.cur, this.d0, this.d1); L.activate(self.id); this.update(); } });
       this.drawLine();
       this.out = h("div", { class: "readout" }, toy);
-      h("a", { class: "btn ev-cta", href: "#compara" }, toy, "Andá al calendario →").addEventListener("click", () => setTimeout(() => { const ag = document.querySelector(".cp-agenda"); if (ag) ag.scrollIntoView({ behavior: "smooth", block: "start" }); }, 900));
       this.update();
     },
     drawLine() {
@@ -567,13 +569,12 @@
         g.addEventListener("click", ev => { ev.stopPropagation(); this.manual = true; this.go(i); });
       });
       this.callG = s("g", {}, L.fx);
-      // v11: las noticias caen ordenadas sobre el plano (sin rotar solas)
-      const map = document.getElementById("park-map");
-      this.strip = A.h("ol", { class: "nw-strip" }, map, NEWS.map((n, i) => `<li><button data-i="${i}"><b>${i + 1}</b><span class="nw-m">${n.medio}${n.fecha === "ejemplo" ? "" : " · " + n.fecha}</span><span class="nw-t">${n.titulo}</span></button></li>`).join(""));
-      this.strip.querySelectorAll("button").forEach(b => b.onclick = () => { this.manual = true; this.go(+b.dataset.i); this.strip.querySelectorAll("li").forEach((li, k) => li.classList.toggle("on", k === +b.dataset.i)); });
-      this.go(0); this.strip.querySelector("li").classList.add("on");
+      this.go(0);
+      // Si nadie toca nada, el hilo avanza solo
+      let acc = 0;
+      L.loop(dt => { if (this.manual) return; acc += dt; if (acc > 5) { acc = 0; this.go((this.i + 1) % NEWS.length); } });
     },
-    exit() { this.active = false; this.fxG = null; if (this.strip) { this.strip.remove(); this.strip = null; } }
+    exit() { this.active = false; this.fxG = null; }
   });
 
   /* =====================================================================

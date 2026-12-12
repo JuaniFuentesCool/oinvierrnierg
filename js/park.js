@@ -181,10 +181,7 @@
       s("path", { d: `M${se.x} ${se.y}L${se.x + Math.cos(a - .45) * 70} ${se.y + Math.sin(a - .45) * 70}A70 70 0 0 1 ${se.x + Math.cos(a + .45) * 70} ${se.y + Math.sin(a + .45) * 70}Z`, fill: A.C.acento, "fill-opacity": .1, class: "cone" }, g);
     }
     const k = s("g", { class: "k-wrap", transform: `translate(${se.x} ${se.y})` }, g);
-    // v11: ícono de la familia ATLAS dentro de un círculo con borde de color e interior suave
-    s("circle", { class: "k", r: 9.5, fill: col, "fill-opacity": .22, stroke: col === A.C.acento ? "#dec414" : col, "stroke-width": 1.2, "data-v11c": "" }, k);
-    const ik = s("g", { transform: "translate(-6.5 -6.5) scale(.54)", fill: "none", stroke: "#111", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "data-v11": "" }, k);
-    ik.innerHTML = A.icoPaths({ camara: "camara", sonido: "sonido", movimiento: "recorrido" }[se.tipo]);
+    s("path", { class: "k", d: A.shape(forma, 0, 0, 6), fill: col, stroke: "#111", "stroke-width": 1.2 }, k);
     g.addEventListener("pointermove", ev => {
       const val = se.tipo === "sonido" ? `${Math.round(A.park.noiseAt(se.x, se.y))} dB` : se.tipo === "camara" ? `${A.park.countNear(se.x, se.y, 90)} personas en cuadro` : `${A.park.countNear(se.x, se.y, 60)} movimientos / min`;
       A.showTip(tip, `<b>${se.id} · ${nombre}</b><span class="mono">lectura en vivo · simulada</span><br>${val}`, ev, mapBox);

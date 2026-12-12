@@ -143,11 +143,10 @@
           <span class="ar-card-cat">${A.icon(c.forma, "#77776f", false)} ${c.nombre}</span>
           <b>${f.titulo}</b>
           <span class="ar-card-why">${f.relacion}</span>
-          <span class="ar-card-n">${String(i + 1).padStart(2, "0")}</span></button>`;
-      }).join("")}</div>
-      <button class="btn ar-all" data-allfichas>Abrir fichas →</button>`;
+          <span class="ar-card-meta"><i></i>${e.nombre} · ${fu ? fu.fuente : "ejemplo"}</span>
+          <span class="ar-card-go">Abrir ficha →</span></button>`;
+      }).join("")}</div>`;
     startEl.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openFicha(b.dataset.open));
-    startEl.querySelector("[data-allfichas]").onclick = () => goSec("fichas");
   }
 
   /* =====================================================================
@@ -525,15 +524,11 @@
     let sel = null, filt = "all";
     N.forEach(n => {
       n.g = s("g", { style: "cursor:pointer;touch-action:none", class: "rl-n rl-" + n.kind }, gN);
-      if (n.kind === "cat") s("path", { d: A.shape(n.forma, 0, 0, n.r), fill: "#111", "fill-opacity": .06, stroke: "#111", "stroke-width": 1, "data-v11c": "" }, n.g);
+      if (n.kind === "cat") s("path", { d: A.shape(n.forma, 0, 0, n.r), fill: "#fff", stroke: "#111", "stroke-width": 1.5 }, n.g);
       else if (n.kind === "op") s("path", { d: A.shape("reuleaux", 0, 0, n.r), fill: n.color, stroke: "#111", "stroke-width": 1 }, n.g);
       else if (n.kind === "actor") { s("circle", { r: n.r + 8, fill: "none", stroke: n.color, "stroke-width": 1.5, class: "rl-halo" }, n.g); s("circle", { r: n.r, fill: n.color, stroke: "#111", "stroke-width": 1.4 }, n.g); }
       else s("circle", { r: n.r, fill: n.color, stroke: "#111", "stroke-width": .8 }, n.g);
       n.t = s("text", { y: n.kind === "actor" ? 4 : n.r + 13, "text-anchor": "middle", class: "rl-t rl-t-" + n.kind }, n.g, n.kind === "ficha" || n.kind === "op" ? "" : n.label);
-      if (n.kind === "actor" && n.label.includes(" ")) { // v11: "Sector / público" en dos líneas, centrado en el círculo
-        const [w1, ...w2] = n.label.split(" "); n.t.textContent = "";
-        s("tspan", { x: 0, dy: -3 }, n.t, w1); s("tspan", { x: 0, dy: 13 }, n.t, w2.join(" "));
-      }
       let drag = false, moved = 0;
       n.g.addEventListener("pointerdown", ev => { drag = true; moved = 0; n.g.setPointerCapture(ev.pointerId); });
       n.g.addEventListener("pointermove", ev => { if (!drag) return; const q = A.svgPoint(svg, ev); moved += Math.abs(q.x - n.x) + Math.abs(q.y - n.y); n.x = q.x; n.y = q.y; n.vx = n.vy = 0; });
@@ -603,7 +598,7 @@
     { n: "Geolocalizar", d: "Cada dato se ubica en un lugar del parque. Así sabemos dónde pasa cada cosa.", ej: "Se ubica en el sector Pérgolas, junto a las vías." },
     { n: "Clasificar", d: "Se ordena por tema (seguridad, ambiente, usos…) y por quién lo dice.", ej: "Tema: iluminación y seguridad. Lo dice la ciudadanía." },
     { n: "Relacionar", d: "Se cruza con otros datos para encontrar coincidencias y tensiones.", ej: "Coincide con el sensor: después de las 20 h baja la gente y la seguridad percibida." },
-    { n: "Comparar", d: "", ej: "" }
+    { n: "Comparar", d: "Se compara con otros momentos y otros parques para ver qué funciona.", ej: "En Centenario la iluminación nocturna sumó gente a la noche." }
   ];
   /* Detalle de cada forma de ingresar información */
   const ENTRA = {
@@ -618,10 +613,10 @@
       <p class="small muted">Tocá una forma de ingresar información o un actor.</p>
       <div class="fl-two"><div class="net-wrap"><svg id="fl" viewBox="0 0 900 460"></svg></div><div id="fl-info" class="fl-info"></div></div></div>
       <div class="pr-steps">
-        <div class="pr-vis"><svg id="pr-svg" viewBox="-24 -40 520 580" aria-label="Las cinco capas del procesamiento"></svg></div>
+        <div class="pr-vis"><svg id="pr-svg" viewBox="0 0 470 500" aria-label="Las cinco capas del procesamiento"></svg></div>
         <div class="pr-txt">
           <p class="ev-sub">Los 5 pasos, uno por uno</p>
-          <ol class="pr-list">${PASOS.map((p, i) => `<li data-ps="${i}"><button><span class="pr-n">${i + 1}</span><b>${p.n}</b><i class="pr-bar"></i></button><div class="pr-d">${p.d ? `<p>${p.d}</p>` : ""}${p.ej ? `<p class="pr-ej"><span>Ejemplo</span>${p.ej}</p>` : ""}</div></li>`).join("")}</ol>
+          <ol class="pr-list">${PASOS.map((p, i) => `<li data-ps="${i}"><button><span class="pr-n">${i + 1}</span><b>${p.n}</b><i class="pr-bar"></i></button><div class="pr-d"><p>${p.d}</p><p class="pr-ej"><span>Ejemplo</span>${p.ej}</p></div></li>`).join("")}</ol>
         </div>
       </div>
       <div class="pr-out"><p class="ev-sub">Qué recibe cada actor</p><div class="pr-3">${F.salidas.map(o => `<div style="--c:${o.color}"><i></i><b>${o.nombre}</b><p>${o.recibe[0].toUpperCase() + o.recibe.slice(1)}.</p></div>`).join("")}</div></div>`;
@@ -687,7 +682,7 @@
       const parkShape = () => s("path", { d: P2([[-95, -40], [95, -60], [100, 40], [-90, 55]].map(([x, y]) => iso(x, y, cy))), fill: "#4fa86d", "fill-opacity": .18, stroke: "#4fa86d", "stroke-width": 1 }, cont);
       if (i === 0) { // RECIBIR: llegan íconos de distintas fuentes
         [["cel", "#796ba9", -70, -50], ["chat", "#796ba9", -20, 40], ["son", "#f5e444", 30, -30], ["doc", "#4fa86d", 70, 50], ["cam", "#f5e444", -60, 70], ["libro", "#4fa86d", 80, -70]].forEach(([id, c, x, y]) => {
-          const [X, Y] = iso(x, y, cy), gi = s("g", {}, cont); s("circle", { cx: X, cy: Y - 4, r: 13, fill: c, "fill-opacity": .35, stroke: "#111", "stroke-width": .8 }, gi); icono(gi, id, X, Y - 4, "#111", 16);
+          const [X, Y] = iso(x, y, cy), gi = s("g", {}, cont); s("circle", { cx: X, cy: Y - 4, r: 13, fill: c, "fill-opacity": .35, stroke: "#111", "stroke-width": .8 }, gi); icono(gi, id, X, Y - 4, "#111");
           gi.dataset.base = `translate(${X} ${Y}) scale(.62) translate(${-X} ${-Y})`; gi.setAttribute("transform", gi.dataset.base); items.push(gi); });
       }
       if (i === 1) { // GEOLOCALIZAR: el parque, puntos y pines
@@ -721,25 +716,18 @@
       layers.push({ g, items, i });
     });
     const lis = [...tp.querySelectorAll(".pr-list li")];
-    /* v11: primero las cinco capas enteras; después un zoom a cada una, de a una */
-    const FULL = [-24, -40, 520, 580];
-    let cur = 0, acc = 0, phase = -1, vb = FULL.slice(), target = FULL.slice();
-    function go(i) { cur = i; phase = i; acc = 0; target = [-24, LY[i] - 128, 520, 250];
-      layers.forEach((l, k) => { l.g.classList.toggle("on", k === i); l.g.style.opacity = k === i ? 1 : .12; }); lis.forEach((li, k) => li.classList.toggle("on", k === i)); }
-    function showAll() { phase = -1; acc = 0; target = FULL.slice(); layers.forEach(l => { l.g.classList.remove("on"); l.g.style.opacity = 1; }); lis.forEach(li => li.classList.remove("on")); }
+    let cur = 0, acc = 0;
+    function go(i) { cur = i; acc = 0; layers.forEach((l, k) => { l.g.classList.toggle("on", k === i); l.g.style.opacity = k === i ? 1 : .4; }); lis.forEach((li, k) => li.classList.toggle("on", k === i)); }
     lis.forEach((li, i) => li.querySelector("button").onclick = () => go(i));
-    showAll();
+    go(0);
     let T = 0;
     setStop(A.loop(dt => {
       if (document.body.dataset.view !== "archivo") return;
       T += dt;
       parts.forEach(q => { q.t += dt * .22; if (q.t > 1) { q.t = 0; q.p = paths[Math.floor(Math.random() * paths.length)]; }
         const pt = q.p.el.getPointAtLength(q.t * q.p.len); q.el.setAttribute("cx", pt.x); q.el.setAttribute("cy", pt.y); q.el.setAttribute("fill", q.p.col); q.el.setAttribute("opacity", !focusId || q.p.owner === focusId ? .95 : .1); });
-      acc += dt;
-      if (phase === -1 ? acc > 4 : acc > 5) { if (phase === 4) showAll(); else go(phase + 1); }
-      vb = vb.map((v, k) => v + (target[k] - v) * Math.min(1, dt * 2.6));
-      ps.setAttribute("viewBox", vb.map(v => v.toFixed(1)).join(" "));
-      const bar = phase >= 0 && lis[cur] && lis[cur].querySelector(".pr-bar"); if (bar) bar.style.setProperty("--p", (acc / 5 * 100).toFixed(1) + "%");
+      acc += dt; if (acc > 6) go((cur + 1) % 5);
+      const bar = lis[cur] && lis[cur].querySelector(".pr-bar"); if (bar) bar.style.setProperty("--p", (acc / 6 * 100).toFixed(1) + "%");
       const L = layers[cur];
       L.items.forEach((el, k) => {
         const w = Math.sin(T * 3 + k);
@@ -768,23 +756,30 @@
     { id: "cel", n: "App móvil", t: "pers", mide: "Reclamos, pedidos, propuestas, consejos y avisos.", frec: "Cada vez que alguien aporta", priv: "Sin nombre, sin cuenta y sin ubicación del dispositivo.", rate: 3 }
   ];
   const TCOL = { pers: "#796ba9", terr: "#f5e444", inst: "#4fa86d" };
-  /* v11: íconos de la familia ATLAS (js/v11-icons.js) */
-  const ICO_FUENTE = { dron: "dron", cam: "camara", bino: "binoculares", libro: "libro", chat: "charla", pila: "capas", son: "sonido", wifi: "wifi", doc: "documento", cel: "celular" };
-  function icono(g, id, x, y, c, sz = 28) {
-    const k = s("g", { transform: `translate(${x - sz / 2} ${y - sz / 2}) scale(${sz / 24})`, fill: "none", stroke: c, "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round", color: c, "data-v11": "" }, g);
-    k.innerHTML = A.icoPaths(ICO_FUENTE[id] || "documento");
-    k.querySelectorAll("*").forEach(e => e.setAttribute("data-v11", ""));
+  function icono(g, id, x, y, c) {
+    const st2 = { fill: "none", stroke: c, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" };
+    const P = (d, o = {}) => s("path", Object.assign({ d }, st2, o), g);
+    if (id === "dron") { P(`M${x - 10} ${y}h20M${x - 14} ${y - 6}h8M${x + 6} ${y - 6}h8M${x - 10} ${y - 6}v6M${x + 10} ${y - 6}v6`); s("rect", Object.assign({ x: x - 6, y: y - 2, width: 12, height: 8, rx: 2 }, st2, { fill: c }), g); }
+    else if (id === "cam") { s("rect", Object.assign({ x: x - 12, y: y - 8, width: 24, height: 17, rx: 3 }, st2), g); s("circle", Object.assign({ cx: x, cy: y, r: 5 }, st2), g); P(`M${x - 5} ${y - 8}l2-4h6l2 4`); }
+    else if (id === "bino") { s("circle", Object.assign({ cx: x - 7, cy: y + 3, r: 6 }, st2), g); s("circle", Object.assign({ cx: x + 7, cy: y + 3, r: 6 }, st2), g); P(`M${x - 9} ${y - 3}l2-8h4l1 6M${x + 9} ${y - 3}l-2-8h-4l-1 6M${x - 1} ${y}h2`); }
+    else if (id === "libro") P(`M${x} ${y - 7}c-4-3-9-3-13-2v17c4-1 9-1 13 2c4-3 9-3 13-2V${y - 9}c-4-1-9-1-13 2zM${x} ${y - 7}v17`);
+    else if (id === "chat") { P(`M${x - 13} ${y - 10}h15v10h-9l-4 4v-4h-2z`); P(`M${x + 2} ${y - 2}h11v10h-2v4l-4-4h-5z`); }
+    else if (id === "pila") { [6, 0, -6].forEach(o => s("ellipse", Object.assign({ cx: x, cy: y + o, rx: 12, ry: 4 }, st2, { fill: "#111" }), g)); }
+    else if (id === "son") { s("rect", Object.assign({ x: x - 12, y: y - 4, width: 6, height: 8 }, st2), g); P(`M${x - 6} ${y - 4}l6-6v20l-6-6M${x + 4} ${y - 4}a6 6 0 0 1 0 8M${x + 8} ${y - 8}a12 12 0 0 1 0 16`); }
+    else if (id === "wifi") { P(`M${x - 13} ${y - 4}a18 18 0 0 1 26 0M${x - 8} ${y + 1}a11 11 0 0 1 16 0M${x - 4} ${y + 6}a5 5 0 0 1 8 0`); s("circle", { cx: x, cy: y + 10, r: 2, fill: c }, g); }
+    else if (id === "doc") { s("rect", Object.assign({ x: x - 9, y: y - 12, width: 18, height: 24, rx: 2 }, st2), g); P(`M${x - 5} ${y - 6}h10M${x - 5} ${y - 1}h10M${x - 5} ${y + 4}h10`); }
+    else if (id === "cel") { s("rect", Object.assign({ x: x - 8, y: y - 13, width: 16, height: 26, rx: 3 }, st2), g); s("circle", { cx: x, cy: y + 9, r: 1.5, fill: c }, g); }
   }
   function recoleccion(tp) {
     tp.innerHTML = `<div class="rc-panel">
         <div class="rc-head"><div><p class="rc-k">Hoy en el parque</p><p class="rc-count"><b id="rc-n">0</b> datos recibidos</p></div>
           <div class="rc-leg">${[["pers", "Lo que cuentan las personas"], ["terr", "Lo que mide el territorio"], ["inst", "Lo que publican las instituciones"]].map(([k, n]) => `<button data-rt="${k}" style="--c:${TCOL[k]}"><i></i>${n}</button>`).join("")}</div></div>
-        <svg id="rc" viewBox="0 0 1000 545" aria-label="Fuentes de datos alrededor del parque"></svg>
+        <svg id="rc" viewBox="0 0 1000 660" aria-label="Fuentes de datos alrededor del parque"></svg>
       </div>
       <div class="rc-info" id="rc-info"></div>
       <p class="ev-note"><b>Todo dato que involucra personas es 100% anónimo.</b> Sensores, cámaras, micrófonos y aportes se guardan como números agregados: nunca se identifica a nadie (Ley 25.326 de Protección de Datos Personales).</p>`;
     const sv = tp.querySelector("#rc"), info = tp.querySelector("#rc-info");
-    const CX = 500, CY = 205, SX = .84, SY = .38, iso = (x, y) => [CX + (x - y) * SX, CY + (x + y) * SY];
+    const CX = 500, CY = 250, SX = .92, SY = .42, iso = (x, y) => [CX + (x - y) * SX, CY + (x + y) * SY];
     const gl = s("g", {}, sv), gt = s("g", {}, sv), gp = s("g", {}, sv), gi = s("g", {}, sv);
     const P = pts => "M" + pts.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L") + "Z";
     const poly = (pts, o, par = gt) => s("path", Object.assign({ d: P(pts) }, o), par);
@@ -826,23 +821,13 @@
     // Edificios del frente y costados (después, para que tapen)
     [[-170, -150, 20, 40, 34], [-170, -100, 20, 50, 46], [-170, -40, 20, 60, 28], [150, -150, 20, 50, 40], [150, -90, 20, 40, 30], [150, 40, 20, 60, 50], [-170, 40, 20, 50, 38], [-170, 100, 20, 50, 30]].forEach(b => box(...b));
 
-    // v11: lugares del parque y sensores sobre el plano (para que el centro cuente algo)
-    const ZN = [[-60, 50, "Juegos"], [95, -120, "Galpón"], [20, 30, "Pérgolas"], [-120, -150, "Vías FFCC Mitre"]];
-    ZN.forEach(([x, y, t]) => { const [X, Y] = iso(x, y); s("line", { x1: X, y1: Y - 4, x2: X, y2: Y - 30, stroke: "#111", "stroke-width": .6 }, gt); s("circle", { cx: X, cy: Y - 4, r: 2, fill: "#111" }, gt); s("text", { x: X, y: Y - 34, "text-anchor": "middle", class: "rc-zone" }, gt, t); });
-    [[-100, -60, "sonido", "#f5e444"], [40, -20, "camara", "#f5e444"], [100, 60, "wifi", "#f5e444"], [-20, 110, "personas", "#796ba9"]].forEach(([x, y, ic, c]) => {
-      const [X, Y] = iso(x, y), g = s("g", {}, gt);
-      s("circle", { cx: X, cy: Y - 8, r: 11, fill: c, "fill-opacity": .3, stroke: c === "#f5e444" ? "#dec414" : c, "stroke-width": 1, "data-v11c": "" }, g);
-      const k = s("g", { transform: `translate(${X - 6.5} ${Y - 14.5}) scale(.54)`, fill: "none", stroke: "#111", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "data-v11": "" }, g);
-      k.innerHTML = A.icoPaths(ic);
-    });
-    for (let k = 0; k < 26; k++) { const [X, Y] = iso(r() * 220 - 110, r() * 200 - 100); s("circle", { cx: X, cy: Y, r: 1.6, fill: "#111", "data-v11c": "" }, gt); }
     // Fuentes: 5 a la izquierda y 5 a la derecha (como en la lámina), sin cruzarse
     const L = [iso(-150, -150), iso(-150, 150), iso(150, 150)], R2 = [iso(-150, -150), iso(150, -150), iso(150, 150)];
     const along = (poly3, t) => { const [a, b, c] = poly3, d1 = Math.hypot(b[0] - a[0], b[1] - a[1]), d2 = Math.hypot(c[0] - b[0], c[1] - b[1]), u = t * (d1 + d2);
       return u <= d1 ? [A.lerp(a[0], b[0], u / d1), A.lerp(a[1], b[1], u / d1)] : [A.lerp(b[0], c[0], (u - d1) / d2), A.lerp(b[1], c[1], (u - d1) / d2)]; };
     let filt = null, selF = null;
     const src = FUENTES.map((f, i) => {
-      const left = i < 5, k = left ? i : i - 5, x = left ? 72 : 928, y = 46 + k * 88, c = TCOL[f.t];
+      const left = i < 5, k = left ? i : i - 5, x = left ? 72 : 928, y = 70 + k * 104, c = TCOL[f.t];
       const [tx, ty] = along(left ? L : R2, .12 + k * .16);
       const sx = left ? x + 30 : x - 30;
       const path = s("path", { d: `M${sx} ${y}C${(sx + tx) / 2} ${y},${(sx + tx) / 2} ${ty},${tx} ${ty}`, fill: "none", stroke: "#111", "stroke-opacity": .5, "stroke-dasharray": "3 5" }, gl);
@@ -856,24 +841,22 @@
       return { f, path, g, len: 0, c };
     });
     src.forEach(q => q.len = q.path.getTotalLength());
-    const RC_DEF = `<div class="rc-card rc-def"><b>Diez fuentes, un mismo parque</b><p>Tocá una fuente para ver qué mide, cada cuánto llega y cómo cuida la privacidad.</p></div>`;
-    info.innerHTML = RC_DEF;
     // Bajada: del parque a la base ATLAS (centrada, sin cruzar fuentes)
     const bot = iso(170, 170);
     const ST = [["Anonimización", "sin datos personales", 320], ["Validación", "sector público", 500], ["Base ATLAS", "lista para leer", 680]];
-    s("path", { d: `M${bot[0]} ${bot[1]}V482M320 482H680`, fill: "none", stroke: "#111", "stroke-opacity": .3 }, gl);
+    s("path", { d: `M${bot[0]} ${bot[1]}V575M320 575H680`, fill: "none", stroke: "#111", "stroke-opacity": .3 }, gl);
     ST.forEach(([t1, t2, x], k) => { const g = s("g", {}, gi);
-      if (k === 2) s("path", { d: A.shape("reuleaux", x, 497, 24), fill: "#111" }, g);
-      else s("rect", { x: x - 72, y: 475, width: 144, height: 44, fill: "#fbfbf9", stroke: "#111", "stroke-width": 1 }, g);
-      s("text", { x: k === 2 ? x + 36 : x, y: 495, "text-anchor": k === 2 ? "start" : "middle", class: "rc-st" }, g, t1);
-      s("text", { x: k === 2 ? x + 36 : x, y: 510, "text-anchor": k === 2 ? "start" : "middle", class: "rc-st2" }, g, t2); });
+      if (k === 2) s("path", { d: A.shape("reuleaux", x, 590, 24), fill: "#111" }, g);
+      else s("rect", { x: x - 72, y: 568, width: 144, height: 44, rx: 22, fill: "#fff", stroke: "#111", "stroke-width": 1.4 }, g);
+      s("text", { x: k === 2 ? x + 36 : x, y: k === 2 ? 588 : 588, "text-anchor": k === 2 ? "start" : "middle", class: "rc-st" }, g, t1);
+      s("text", { x: k === 2 ? x + 36 : x, y: k === 2 ? 604 : 603, "text-anchor": k === 2 ? "start" : "middle", class: "rc-st2" }, g, t2); });
     const parts = Array.from({ length: 240 }, () => ({ s: null, t: Math.random(), phase: 0, el: s("circle", { r: 2.6, stroke: "#111", "stroke-width": .4 }, gp) }));
     const pickSrc = () => { const pool = src.filter(q => !filt || q.f.t === filt), tot = pool.reduce((a, q) => a + q.f.rate, 0); let rr = Math.random() * tot; for (const q of pool) { rr -= q.f.rate; if (rr <= 0) return q; } return pool[0]; };
     parts.forEach(p => p.s = pickSrc());
     const nEl = tp.querySelector("#rc-n"); let n = 9800 + Math.floor((new Date().getHours() * 60 + new Date().getMinutes()) * 7.3);
     function pick(i) { selF = selF === i ? null : i; const q = src[selF ?? 0];
       src.forEach((x, k) => { x.g.style.opacity = selF == null || k === selF ? 1 : .35; x.path.setAttribute("stroke-opacity", selF == null || k === selF ? .6 : .1); });
-      info.innerHTML = selF == null ? RC_DEF : `<div class="rc-card" style="--c:${q.c}"><b>${q.f.n}</b>${A.tag(!!q.f.real)}<dl><div><dt>Qué mide</dt><dd>${q.f.mide}</dd></div><div><dt>Cada cuánto</dt><dd>${q.f.frec}</dd></div><div><dt>Privacidad</dt><dd>${q.f.priv}</dd></div></dl></div>`; }
+      info.innerHTML = selF == null ? "" : `<div class="rc-card" style="--c:${q.c}"><b>${q.f.n}</b>${A.tag(!!q.f.real)}<dl><div><dt>Qué mide</dt><dd>${q.f.mide}</dd></div><div><dt>Cada cuánto</dt><dd>${q.f.frec}</dd></div><div><dt>Privacidad</dt><dd>${q.f.priv}</dd></div></dl></div>`; }
     tp.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { filt = filt === b.dataset.rt ? null : b.dataset.rt; tp.querySelectorAll("[data-rt]").forEach(x => x.classList.toggle("off", !!filt && x.dataset.rt !== filt)); parts.forEach(p => p.s = pickSrc()); });
     const ctr = [CX, CY];
     setStop(A.loop(dt => {
@@ -884,7 +867,7 @@
         let x, y;
         if (p.phase === 0) { const pt = p.s.path.getPointAtLength(p.t * p.s.len); x = pt.x; y = pt.y; }
         else if (p.phase === 1) { const e = p.s.path.getPointAtLength(p.s.len); x = A.lerp(e.x, bot[0], p.t); y = A.lerp(e.y, bot[1], p.t); }
-        else { const tx = ST[Math.min(2, Math.floor(p.t * 3))][2]; x = p.t < .25 ? bot[0] : A.lerp(bot[0], tx, Math.min(1, (p.t - .25) / .5)); y = p.t < .25 ? A.lerp(bot[1], 482, p.t / .25) : 482; }
+        else { const tx = ST[Math.min(2, Math.floor(p.t * 3))][2]; x = p.t < .25 ? bot[0] : A.lerp(bot[0], tx, Math.min(1, (p.t - .25) / .5)); y = p.t < .25 ? A.lerp(bot[1], 575, p.t / .25) : 575; }
         p.el.setAttribute("cx", x.toFixed(1)); p.el.setAttribute("cy", y.toFixed(1)); p.el.setAttribute("fill", p.phase === 2 ? "#111" : p.s.c);
         p.el.setAttribute("opacity", selF != null && p.s !== src[selF] ? .12 : p.phase === 1 ? .55 : .95);
       });
@@ -906,44 +889,36 @@
     ["gastro", "Café o restaurante", "circulo", false], ["feria", "Feria", "rombo", false], ["evento", "Evento o recital", "reuleaux", false], ["deporte", "Cancha o deporte", "triangulo", false],
     ["huerta", "Huerta comunitaria", "hexagono", false], ["cowork", "Espacio de trabajo", "cuadrado", false], ["talar", "Talar un árbol", "triangulo", false]
   ];
-  /* v11: íconos de usos (familia ATLAS cuando existe; si no, forma con borde de color e interior suave) */
-  const USO_ICO = { vivienda: "privado", oficinas: "privado", local: "lugar", talar: "arbol", cowork: "tablet" };
-  const usoIco = (id, f) => USO_ICO[id] ? A.ico(USO_ICO[id]) : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${A.shape(f, 12, 12.5, 8)}" fill="rgba(245,228,68,.3)" stroke="#dec414" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   function normativa(tp) {
     const R = D.capas.restricciones;
     const q = st.nq || (st.nq = { l: "moldes", u: "vivienda", p: 6, noche: false });
     tp.innerHTML = `
       <div class="nr-charts">
-        <div class="nr-ch"><p class="ev-sub">¿De quién es el predio?</p><p class="nr-big"><b>78%</b> es para los vecinos</p><div class="nr-waffle" id="nr-w1"></div>
-          <p class="nr-leg"><span><i style="--c:#4fa86d"></i>uso de los vecinos</span><span><i style="--c:#36b1e7"></i>construcción privada · 22%</span></p></div>
-        <div class="nr-ch"><p class="ev-sub">¿Verde o cemento?</p><p class="nr-big"><b>52%</b> tiene que ser verde</p><div class="nr-waffle" id="nr-w2"></div>
-          <p class="nr-leg"><span><i style="--c:#4fa86d"></i>superficie verde</span><span><i style="--c:#c9c9c4"></i>superficie seca · 48%</span></p></div>
-        <div class="nr-ch"><p class="ev-sub">¿Qué tan alto se puede?</p><p class="nr-big"><b>10</b> pisos como máximo</p><svg id="nr-h" viewBox="0 0 300 170"></svg>
-          <p class="nr-leg"><span>No más alto que los edificios de la zona.</span></p></div>
+        <div class="nr-ch"><p class="ev-sub">¿De quién es el predio?</p><div class="nr-waffle" id="nr-w1"></div>
+          <p class="nr-leg"><span><i style="--c:#4fa86d"></i><b>78%</b> uso de los vecinos</span><span><i style="--c:#36b1e7"></i><b>22%</b> construcción privada</span></p>${A.tag(true)}</div>
+        <div class="nr-ch"><p class="ev-sub">¿Verde o cemento?</p><div class="nr-waffle" id="nr-w2"></div>
+          <p class="nr-leg"><span><i style="--c:#4fa86d"></i><b>52%</b> superficie verde</span><span><i style="--c:#c9c9c4"></i><b>48%</b> superficie seca</span></p>${A.tag(true)}</div>
+        <div class="nr-ch"><p class="ev-sub">¿Qué tan alto se puede?</p><svg id="nr-h" viewBox="0 0 300 170"></svg>
+          <p class="nr-leg"><span>No más alto que los edificios de la zona.</span></p>${A.tag(false)}</div>
       </div>
       <div class="nr-try">
-        <div class="nr-try-h"><h4>Probá tu idea</h4><p>Elegí dónde y qué querés hacer. Te decimos si se puede.</p></div>
+        <div class="nr-try-h"><span class="op-n">?</span><div><h4>Probá tu idea</h4><p>Elegí un lugar, qué querés hacer y te decimos si se puede, qué reglas aplican y qué necesitás.</p></div></div>
         <div class="nr-grid">
-          <div class="nr-col">
+          <div>
             <p class="nr-step"><b>1</b> ¿Dónde?</p>
             <svg id="nr-map" viewBox="0 0 900 250" aria-label="Elegí un sector del predio"></svg>
-          </div>
-          <div class="nr-col">
             <p class="nr-step"><b>2</b> ¿Qué querés hacer?</p>
-            <div class="nr-usos">${USOS.map(([id, n, f]) => `<button data-u="${id}" class="${q.u === id ? "on" : ""}">${usoIco(id, f)}<span>${n}</span></button>`).join("")}</div>
+            <div class="nr-usos">${USOS.map(([id, n, f]) => `<button data-u="${id}" class="${q.u === id ? "on" : ""}">${A.icon(f, "#111", false)}<span>${n}</span></button>`).join("")}</div>
             <div class="nr-more">
               <label class="nr-pisos" ${USOS.find(u => u[0] === q.u)[3] ? "" : "hidden"}><span>¿Cuántos pisos?</span><input type="range" min="1" max="20" value="${q.p}" id="nr-p"><b id="nr-pv">${q.p}</b></label>
               <label class="sw"><input type="checkbox" id="nr-n" ${q.noche ? "checked" : ""}><span>Funciona de noche</span></label>
             </div>
           </div>
-          <div class="nr-col"><p class="nr-step"><b>3</b> ¿Se puede?</p><div class="nr-res" id="nr-res"></div></div>
+          <div class="nr-res" id="nr-res"></div>
         </div>
       </div>
-      <p class="ev-sub nr-all">Todas las reglas</p>
-      <div class="nr-rules2">
-        <div><h5 class="si">Se puede</h5>${R.reglas.filter(r => !/no |No /.test(r.t)).map(r => `<p class="si"><span class="nr-ico">✓</span>${r.t}<small>${r.fuente || "A verificar con el Código Urbanístico"}</small></p>`).join("")}</div>
-        <div><h5 class="no">No se puede</h5>${R.reglas.filter(r => /no |No /.test(r.t)).map(r => `<p class="no"><span class="nr-ico">✕</span>${r.t}<small>${r.fuente || "A verificar con el Código Urbanístico"}</small></p>`).join("")}</div>
-      </div>`;
+      <p class="ev-sub">Todas las reglas</p>
+      <div class="nr-rules">${R.reglas.map((r, i) => `<div class="${/no |No /.test(r.t) ? "no" : "si"}"><span class="nr-ico">${/no |No /.test(r.t) ? "✕" : "✓"}</span><p>${r.t}</p><small>${r.fuente || "A verificar con el Código Urbanístico"} ${A.tag(r.real)}</small></div>`).join("")}</div>`;
     const waffle = (el, a, ca, cb) => { el.innerHTML = Array.from({ length: 100 }, (_, i) => `<i style="--c:${i < a ? ca : cb};--d:${(i % 10 + Math.floor(i / 10)) * 12}ms"></i>`).join(""); };
     waffle(tp.querySelector("#nr-w1"), 78, "#4fa86d", "#36b1e7"); waffle(tp.querySelector("#nr-w2"), 52, "#4fa86d", "#c9c9c4");
     const hs = tp.querySelector("#nr-h");
